@@ -25,6 +25,24 @@ Files: `ct/openwebrx.sh`, `install/openwebrx-install.sh`, `json/openwebrx.json`.
 - [ ] `config_path`: confirm `/var/lib/openwebrx/settings.json` is where settings land.
 - [ ] Incus: script assumes `pct`; `platforms` is `["pve"]` only.
 
+## Safe testing procedure
+
+1. Back up the host config the script touches:
+   `mkdir -p /root/owrx-backup && cp -a /etc/modprobe.d /etc/udev/rules.d /root/owrx-backup/`
+2. First pass with **no host changes**: `var_sdr_usb=no`. This tests only the container build and install.
+3. Run from a local copy on the host (no push needed): copy the folder to `/root/openwebrx-proxmox`, then
+   `COMMUNITY_SCRIPTS_ROOT=/root/openwebrx-proxmox dev_mode=keep,logs bash /root/openwebrx-proxmox/ct/openwebrx.sh`
+   (`keep` keeps a failed CT for inspection; `logs` writes to `/var/log/community-scripts/`.) Unverified: does the install script also load from the local root? Check the `dev_mode` context printout.
+4. Pick an unused CTID and plain local storage; leave Frigate/other CTs alone.
+5. Second pass with `var_sdr_usb=yes` once step 2 works.
+6. Rollback of host changes:
+   ```bash
+   rm -f /etc/modprobe.d/blacklist-rtlsdr.conf /etc/udev/rules.d/99-rtlsdr.rules
+   udevadm control --reload-rules && udevadm trigger
+   modprobe dvb_usb_rtl28xxu   # only if you want the DVB driver back
+   pct destroy <CTID> --purge
+   ```
+
 ## How to test from your fork
 
 1. Fork `community-scripts/DevScripts`, add the three files on a branch, push.
@@ -57,6 +75,7 @@ Hardware: RTL-SDR (USB 0bda:2838).
 | 10 | Host reboot: DVB driver stays blacklisted, CT sees SDR | both | | | |
 | 11 | `var_sdr_usb=no`: no host changes, CT config untouched | plus | 12 | | |
 | 12 | Update: run ct script inside CT / `update` command | both | | | |
+| 14 | `rtl_test` in CT reports "RTL-SDR Blog V4 Detected"; HF tunes without direct sampling | both | 12 + 13 | | librtlsdr version: |
 | 13 | Re-run on host that already has blacklist + udev rule (no duplicates) | plus | 12 | | |
 
 ## Session log
@@ -66,3 +85,7 @@ Hardware: RTL-SDR (USB 0bda:2838).
 - Found OWRX+ ~670 stars, original ~1.3k. Chose install-time choice.
 - Confirmed repos: OWRX+ flat repo `https://luarvique.github.io/ppa/<bookworm|trixie> ./` (don't add the original repo alongside it on 12/13). Original: `https://repo.openwebrx.de/debian/ experimental main` (Bookworm, experimental).
 - Drafted all three files. Nothing run on hardware yet.
+- Host `homie` (PVE kernel 7.0.14-28-pve): manual setup done before the script existed. `blacklist-rtlsdr.conf` and `99-rtlsdr.rules` (0bda:2838) are already in place, so the script's "already exists" checks will be exercised (test #13). Host backup taken after these changes.
+- `lsusb` on host showed **no RTL-SDR**, only root hubs. Dongle not plugged in or not detected; check before USB tests.
+- Plugged in: host sees `Bus 005 Device 002: ID 0bda:2838`, dmesg Product **"Blog V4"**, Manufacturer RTLSDRBlog. Udev rule ID matches.
+- **V4 driver issue:** the V4 (R828D tuner) needs librtlsdr 2.0.0+ (or the rtl-sdr-blog fork). Debian 12's librtlsdr is older. Debian 13 may ship 2.0.x; to verify in the CT with `apt policy librtlsdr0` and `rtl_test` ("RTL-SDR Blog V4 Detected"). This may make Debian 13 the better default for OWRX+, and the original (Bookworm only) needs a driver workaround.
