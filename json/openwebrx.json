@@ -1,0 +1,56 @@
+{
+  "name": "OpenWebRX",
+  "slug": "openwebrx",
+  "categories": [0],
+  "date_created": "2026-12-16",
+  "type": "ct",
+  "updateable": true,
+  "privileged": false,
+  "interface_port": 8073,
+  "documentation": "https://github.com/jketterl/openwebrx/wiki",
+  "website": "https://www.openwebrx.de/",
+  "repository": "https://github.com/jketterl/openwebrx",
+  "architectures": ["amd64"],
+  "platforms": ["pve"],
+  "logo": "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/openwebrx.webp",
+  "description": "OpenWebRX is a multi-user SDR receiver with a web interface. It lets several people tune and listen to one SDR from a browser at once, with decoders for digital modes such as FT8, APRS, DMR and ADS-B.",
+  "install_methods": [
+    {
+      "type": "default",
+      "script": "ct/openwebrx.sh",
+      "config_path": "/var/lib/openwebrx/settings.json",
+      "resources": {
+        "cpu": 2,
+        "ram": 1024,
+        "hdd": 6,
+        "os": "Debian",
+        "version": "12"
+      }
+    }
+  ],
+  "default_credentials": {
+    "username": null,
+    "password": null
+  },
+  "app_vars": [
+    {
+      "name": "var_owrx_variant",
+      "label": "Variant",
+      "type": "select",
+      "options": ["plus", "original"],
+      "default": "plus"
+    },
+    { "name": "var_owrx_admin", "label": "Admin Username", "type": "text", "default": "admin" },
+    { "name": "var_sdr_usb", "label": "Pass USB SDR into container", "type": "boolean", "default": "yes" }
+  ],
+  "notes": [
+    {
+      "text": "Admin login is in ~/openwebrx.creds inside the container. Add your SDR under Settings > SDR devices.",
+      "type": "info"
+    },
+    {
+      "text": "USB passthrough blacklists the host DVB driver for RTL-SDR dongles (dvb_usb_rtl28xxu) and adds a udev rule on the host.",
+      "type": "warning"
+    }
+  ]
+}
