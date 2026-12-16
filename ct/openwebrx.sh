@@ -13,9 +13,9 @@ var_cpu="${var_cpu:-2}"
 var_ram="${var_ram:-1024}"
 var_disk="${var_disk:-6}"
 var_os="${var_os:-debian}"
-# Debian 12: the original OpenWebRX only ships (experimental) Bookworm packages.
-# OpenWebRX+ also works on 13 (var_version=13).
-var_version="${var_version:-12}"
+# Debian 13 for OpenWebRX+ (librtlsdr 2.x, needed for RTL-SDR Blog V4).
+# The original OpenWebRX only ships Bookworm packages, so it is forced to 12 below.
+var_version="${var_version:-13}"
 #var_arm64="${var_arm64:-no}" # unset = ask the user; set yes/no only when verified
 var_unprivileged="${var_unprivileged:-1}"
 
@@ -49,6 +49,22 @@ function update_script() {
   msg_ok "Updated successfully!"
   exit
 }
+
+# Pick the variant on the host (not during updates inside the CT), so the
+# Debian version can follow it.
+if command -v pct >/dev/null 2>&1; then
+  if [[ -z "$var_owrx_variant" ]]; then
+    choice=$(prompt_select "Which OpenWebRX do you want to install?" 1 60 \
+      "OpenWebRX+ (fork, Debian 13, supports RTL-SDR Blog V4)" \
+      "OpenWebRX (original, Debian 12 experimental packages, no V4 support)")
+    [[ "$choice" == OpenWebRX+* ]] && var_owrx_variant="plus" || var_owrx_variant="original"
+    export var_owrx_variant
+  fi
+  if [[ "$var_owrx_variant" == "original" && "$var_version" != "12" ]]; then
+    msg_warn "Original OpenWebRX only has Debian 12 packages - using Debian 12"
+    var_version="12"
+  fi
+fi
 
 start
 build_container

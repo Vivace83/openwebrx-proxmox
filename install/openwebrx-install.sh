@@ -13,13 +13,8 @@ setting_up_container
 network_check
 update_os
 
-# Variant: OpenWebRX+ (luarvique fork) or original OpenWebRX (jketterl)
-if [[ -z "${var_owrx_variant:-}" ]]; then
-  choice=$(prompt_select "Which OpenWebRX do you want to install?" 1 60 \
-    "OpenWebRX+ (fork, stable packages, more decoders)" \
-    "OpenWebRX (original, experimental Bookworm packages)")
-  [[ "$choice" == OpenWebRX+* ]] && var_owrx_variant="plus" || var_owrx_variant="original"
-fi
+# Variant is chosen in ct/openwebrx.sh; default to OpenWebRX+ if it is missing.
+var_owrx_variant="${var_owrx_variant:-plus}"
 var_owrx_admin="${var_owrx_admin:-admin}"
 
 CODENAME="$(. /etc/os-release && echo "$VERSION_CODENAME")"

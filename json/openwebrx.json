@@ -1,7 +1,9 @@
 {
   "name": "OpenWebRX",
   "slug": "openwebrx",
-  "categories": [0],
+  "categories": [
+    0
+  ],
   "date_created": "2026-12-16",
   "type": "ct",
   "updateable": true,
@@ -10,8 +12,12 @@
   "documentation": "https://github.com/jketterl/openwebrx/wiki",
   "website": "https://www.openwebrx.de/",
   "repository": "https://github.com/jketterl/openwebrx",
-  "architectures": ["amd64"],
-  "platforms": ["pve"],
+  "architectures": [
+    "amd64"
+  ],
+  "platforms": [
+    "pve"
+  ],
   "logo": "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/openwebrx.webp",
   "description": "OpenWebRX is a multi-user SDR receiver with a web interface. It lets several people tune and listen to one SDR from a browser at once, with decoders for digital modes such as FT8, APRS, DMR and ADS-B.",
   "install_methods": [
@@ -24,7 +30,7 @@
         "ram": 1024,
         "hdd": 6,
         "os": "Debian",
-        "version": "12"
+        "version": "13"
       }
     }
   ],
@@ -37,15 +43,32 @@
       "name": "var_owrx_variant",
       "label": "Variant",
       "type": "select",
-      "options": ["plus", "original"],
+      "options": [
+        "plus",
+        "original"
+      ],
       "default": "plus"
     },
-    { "name": "var_owrx_admin", "label": "Admin Username", "type": "text", "default": "admin" },
-    { "name": "var_sdr_usb", "label": "Pass USB SDR into container", "type": "boolean", "default": "yes" }
+    {
+      "name": "var_owrx_admin",
+      "label": "Admin Username",
+      "type": "text",
+      "default": "admin"
+    },
+    {
+      "name": "var_sdr_usb",
+      "label": "Pass USB SDR into container",
+      "type": "boolean",
+      "default": "yes"
+    }
   ],
   "notes": [
     {
       "text": "Admin login is in ~/openwebrx.creds inside the container. Add your SDR under Settings > SDR devices.",
+      "type": "info"
+    },
+    {
+      "text": "Choose OpenWebRX+ for RTL-SDR Blog V4 dongles. The original OpenWebRX installs on Debian 12, whose driver does not support the V4.",
       "type": "info"
     },
     {
